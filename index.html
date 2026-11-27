@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>你在仙侠世界是什么角色</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<style>
+:root{
+  --bg:#1e2730; --paper:#263039; --card:#2e3944;
+  --ink:#eef2f3; --soft:#b7c2c6; --faint:#7f8b90;
+  --accent:#6fa8a0; --accent-deep:#487a73; --accent-soft:#33484a;
+  --purple:#9a8fc9; --gold:#c9a86a; --line:#3a4650; --radius:22px;
+  --shadow:0 12px 34px rgba(0,0,0,.4);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  font-family:"Noto Serif SC",-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",serif;
+  background:
+    radial-gradient(1100px 680px at 85% -10%, rgba(154,143,201,.18), transparent 60%),
+    radial-gradient(900px 600px at -10% 110%, rgba(111,168,160,.16), transparent 55%),
+    var(--bg);
+  color:var(--ink); min-height:100vh; line-height:1.6;
+}
+.wrap{max-width:640px;margin:0 auto;padding:0 18px;}
+.view{display:none;animation:fadeIn .45s ease both;}
+.view.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+
+#home{min-height:100vh;padding:40px 0;}
+#home.active{display:flex;flex-direction:column;justify-content:center;}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:42px 30px 34px;position:relative;overflow:hidden;}
+.hero::before{content:"";position:absolute;inset:14px;border:1px solid var(--accent-soft);border-radius:16px;pointer-events:none;}
+.hero .blob{position:absolute;width:180px;height:180px;border-radius:50%;filter:blur(10px);opacity:.5;}
+.hero .blob.b1{background:var(--purple);top:-60px;right:-50px;}
+.hero .blob.b2{background:var(--accent-soft);bottom:-70px;left:-60px;}
+.hero .inner{position:relative;}
+.hero .kicker{letter-spacing:.32em;font-size:12px;color:var(--gold);margin-bottom:18px;}
+.hero h1{font-weight:900;font-size:30px;line-height:1.4;margin-bottom:16px;}
+.hero h1 .hl{color:var(--purple);}
+.hero p.desc{color:var(--soft);font-size:15px;margin-bottom:26px;}
+.tag-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:30px;}
+.tag{font-size:13px;color:#d9d2f0;background:var(--accent-soft);border-radius:999px;padding:6px 14px;}
+.meta-row{display:flex;gap:18px;padding:16px 0 26px;border-top:1px dashed var(--line);}
+.meta-row .m{flex:1;text-align:center;}
+.meta-row .m b{display:block;font-size:22px;color:var(--accent);}
+.meta-row .m span{font-size:12px;color:var(--faint);}
+.btn{display:block;width:100%;border:none;cursor:pointer;font-family:inherit;font-size:17px;font-weight:700;letter-spacing:.16em;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent-deep));padding:17px 20px;border-radius:16px;box-shadow:0 12px 24px rgba(72,122,115,.3);transition:transform .18s ease,box-shadow .18s ease;}
+.btn:active{transform:translateY(2px);}
+.btn.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--accent);box-shadow:none;margin-top:14px;}
+.disclaimer{margin-top:22px;text-align:center;font-size:12px;color:var(--faint);}
+
+#quiz{padding:28px 0 40px;}
+.quiz-head{display:flex;align-items:center;gap:14px;margin-bottom:14px;}
+.quiz-head .step{font-size:14px;color:var(--soft);white-space:nowrap;font-weight:500;}
+.progress{flex:1;height:9px;background:#222b33;border-radius:999px;overflow:hidden;}
+.progress i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--gold),var(--purple));transition:width .4s ease;}
+.q-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:30px 24px 24px;margin-top:10px;}
+.q-index{font-size:12px;letter-spacing:.25em;color:var(--gold);margin-bottom:12px;}
+.q-title{font-size:21px;font-weight:700;line-height:1.55;margin-bottom:24px;}
+.opts{display:flex;flex-direction:column;gap:14px;}
+.opt{display:flex;gap:14px;align-items:flex-start;cursor:pointer;border:1.5px solid var(--line);border-radius:16px;padding:16px;background:var(--paper);transition:all .18s ease;}
+.opt:hover{border-color:var(--accent);}
+.opt .badge{flex:0 0 30px;height:30px;border-radius:8px;background:var(--accent-soft);color:var(--soft);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;}
+.opt .txt{font-size:15.5px;color:var(--ink);}
+.opt.selected{border-color:var(--accent);background:var(--accent-soft);}
+.opt.selected .badge{background:var(--accent);color:#fff;}
+.quiz-foot{display:flex;gap:12px;margin-top:22px;}
+.quiz-foot .btn{flex:1;}
+.btn-back{flex:0 0 48px;border:1.5px solid var(--line);background:var(--card);border-radius:16px;color:var(--soft);font-size:18px;cursor:pointer;}
+.q-card.enter{animation:qIn .38s ease both;}
+@keyframes qIn{from{opacity:0;transform:translateX(26px);}to{opacity:1;transform:translateX(0);}}
+
+#result{padding:30px 0 50px;}
+.result-card{background:var(--card);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);overflow:hidden;}
+.result-banner{padding:40px 26px 30px;text-align:center;color:#fff;}
+.result-banner .r-kicker{letter-spacing:.28em;font-size:12px;opacity:.9;margin-bottom:14px;}
+.result-banner .r-avatar{width:84px;height:84px;margin:0 auto 16px;border-radius:24px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;}
+.result-banner .r-name{font-size:28px;font-weight:900;letter-spacing:.06em;}
+.result-banner .r-cat{margin-top:8px;font-size:14px;opacity:.92;}
+.r-quote{margin:0 26px;padding:22px 20px;background:var(--accent-soft);border-left:3px solid var(--gold);border-radius:0 16px 16px 0;font-size:17px;font-weight:600;color:var(--ink);margin-top:24px;}
+.r-body{padding:26px 26px 10px;}
+.r-block{margin-bottom:24px;}
+.r-block h3{font-size:16px;color:var(--accent);margin-bottom:12px;display:flex;align-items:center;gap:10px;}
+.r-block h3::before{content:"";width:8px;height:8px;background:var(--gold);border-radius:3px;transform:rotate(45deg);}
+.r-block p{font-size:15px;color:var(--soft);}
+.trait-list{display:flex;flex-wrap:wrap;gap:10px;}
+.trait-list span{background:var(--accent-soft);color:#d9d2f0;border-radius:999px;padding:7px 14px;font-size:13.5px;}
+.egg{background:var(--paper);border:1px dashed var(--gold);border-radius:16px;padding:16px 18px;font-size:14px;color:var(--gold);}
+.bars{display:flex;flex-direction:column;gap:12px;}
+.bar-row{display:flex;align-items:center;gap:12px;}
+.bar-row .bl{flex:0 0 64px;font-size:13px;color:var(--soft);}
+.bar-row .bt{flex:1;height:9px;background:#222b33;border-radius:999px;overflow:hidden;}
+.bar-row .bt i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--gold),var(--purple));}
+.bar-row .bv{flex:0 0 30px;text-align:right;font-size:12px;color:var(--faint);}
+.r-note{font-size:12px;color:var(--faint);margin-top:8px;}
+.result-actions{padding:0 26px 30px;}
+.share-tip{text-align:center;font-size:12px;color:var(--faint);margin:18px 0 0;}
+
+@media (max-width:480px){
+  .hero{padding:32px 22px 26px;}
+  .hero h1{font-size:25px;}
+  .q-card{padding:24px 18px 18px;}
+  .q-title{font-size:19px;}
+  .result-banner .r-name{font-size:24px;}
+  .r-body{padding:22px 20px 8px;}
+  .result-actions{padding:0 20px 26px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section id="home" class="view active">
+    <div class="hero">
+      <div class="blob b1"></div><div class="blob b2"></div>
+      <div class="inner">
+        <div class="kicker">仙 侠 身 份 缘 分 测 算</div>
+        <h1>测一测<br>你在仙侠世界是<span class="hl">什么角色</span></h1>
+        <p class="desc">不考门派设定，从修炼倾向、处事风格、同伴相处和压力反应里，看你更像哪一类修仙之人。</p>
+        <div class="tag-row">
+          <span class="tag">剑修</span><span class="tag">丹师</span><span class="tag">阵法师</span>
+          <span class="tag">符箓师</span><span class="tag">灵兽使</span><span class="tag">宗门领袖</span><span class="tag">散修游侠</span>
+        </div>
+        <div class="meta-row">
+          <div class="m"><b>肆拾</b><span>道情境选择题</span></div>
+          <div class="m"><b>柒</b><span>类仙侠角色</span></div>
+          <div class="m"><b>叁</b><span>分钟左右</span></div>
+        </div>
+        <button type="button" class="btn" onclick="startQuiz()">开 始 测 试</button>
+        <p class="disclaimer">本测试仅供娱乐与幻想联想，不构成专业心理诊断。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="quiz" class="view">
+    <div class="quiz-head">
+      <span class="step" id="stepText">壹 / 肆拾</span>
+      <div class="progress"><i id="barFill"></i></div>
+    </div>
+    <div class="q-card" id="qCard">
+      <div class="q-index" id="qIndex">第壹题</div>
+      <div class="q-title" id="qTitle"></div>
+      <div class="opts" id="opts"></div>
+    </div>
+    <div class="quiz-foot">
+      <button type="button" class="btn-back" id="btnBack" onclick="prevQ()">←</button>
+      <button type="button" class="btn" id="btnNext" onclick="nextQ()">下一题</button>
+    </div>
+  </section>
+
+  <section id="result" class="view">
+    <div class="result-card" id="resultCard"></div>
+    <div class="result-actions">
+      <button type="button" class="btn ghost" onclick="restart()">再 测 一 次</button>
+      <p class="share-tip">截图保存本页，看看你在仙侠世界是什么角色。</p>
+    </div>
+  </section>
+
+</div>
+
+<script>
+const DIMS = {
+  sword:   {label:"剑修"},
+  pill:    {label:"丹师"},
+  array:   {label:"阵法师"},
+  talisman:{label:"符箓师"},
+  beast:   {label:"灵兽使"},
+  leader:  {label:"宗门领袖"},
+  wander:  {label:"散修游侠"}
+};
+
+const QUESTIONS = [
+  {q:"修炼打坐时，你更在意？", options:[
+    {t:"剑意是否纯粹、出手是否果决", d:"sword"},
+    {t:"气血是否调和、根基是否稳固", d:"pill"},
+    {t:"四周地形方位是否利于布阵", d:"array"},
+    {t:"随身符篆是否齐备可用", d:"talisman"}
+  ]},
+  {q:"同门遇险，你第一反应？", options:[
+    {t:"召唤灵宠先探路、传信", d:"beast"},
+    {t:"出面调度、组织大家撤离", d:"leader"},
+    {t:"独自前去看看，不必惊动旁人", d:"wander"},
+    {t:"提剑直接冲上去护住同门", d:"sword"}
+  ]},
+  {q:"闲来无事你会？", options:[
+    {t:"钻研丹方、培植灵药", d:"pill"},
+    {t:"推演阵图、琢磨机关布置", d:"array"},
+    {t:"临摹符纹、刻录符篆", d:"talisman"},
+    {t:"喂弄灵兽、结伴嬉戏", d:"beast"}
+  ]},
+  {q:"你更服哪种人？", options:[
+    {t:"修为深、能镇住场面的主事人", d:"leader"},
+    {t:"不受拘束、自在行走的独行侠", d:"wander"},
+    {t:"一剑破万法、实力过硬的剑修", d:"sword"},
+    {t:"丹术高明、能救人于危难的丹师", d:"pill"}
+  ]},
+  {q:"突破瓶颈时，你靠什么？", options:[
+    {t:"在阵中闭关、借地势稳固境界", d:"array"},
+    {t:"以符篆辅助、凝神聚气", d:"talisman"},
+    {t:"借灵兽灵韵相伴、平稳心境", d:"beast"},
+    {t:"在宗门护持下集体闭关", d:"leader"}
+  ]},
+  {q:"遇到外来挑衅，你？", options:[
+    {t:"随性应战，打不打全看本心", d:"wander"},
+    {t:"正面迎上，一剑压过去", d:"sword"},
+    {t:"先备好丹药和疗伤后手", d:"pill"},
+    {t:"就地布阵，借地形困住对方", d:"array"}
+  ]},
+  {q:"你最看重修炼里的什么？", options:[
+    {t:"符纹精妙、符箓神通", d:"talisman"},
+    {t:"与生灵相通、彼此信赖", d:"beast"},
+    {t:"护持宗门、凝聚同门人心", d:"leader"},
+    {t:"自在逍遥、不被门规束缚", d:"wander"}
+  ]},
+  {q:"一件法器到手，你先？", options:[
+    {t:"以剑试锋、看它能否配合剑意", d:"sword"},
+    {t:"查验药性灵材、能否入药", d:"pill"},
+    {t:"推演它在阵法里怎么用", d:"array"},
+    {t:"刻录符纹、加持符篆", d:"talisman"}
+  ]},
+  {q:"组队下山历练，你习惯？", options:[
+    {t:"带上灵兽探路、预警", d:"beast"},
+    {t:"安排分工、定下行程规矩", d:"leader"},
+    {t:"独自走一条线，不必结伴", d:"wander"},
+    {t:"走在最前，替队伍开路", d:"sword"}
+  ]},
+  {q:"面对心魔杂念，你？", options:[
+    {t:"以丹养身、调和气息", d:"pill"},
+    {t:"入阵静心、隔绝外界干扰", d:"array"},
+    {t:"画符定神、驱散杂念", d:"talisman"},
+    {t:"借灵宠相伴、安抚心绪", d:"beast"}
+  ]},
+  {q:"你更擅长打交道的是？", options:[
+    {t:"同门师兄弟、上下关系", d:"leader"},
+    {t:"路上偶遇的散修与过客", d:"wander"},
+    {t:"性情相投的剑修同道", d:"sword"},
+    {t:"需要疗伤调养的同门", d:"pill"}
+  ]},
+  {q:"门派分派任务，你想接？", options:[
+    {t:"布阵护山、设关守隘", d:"array"},
+    {t:"画符传讯、制备符篆", d:"talisman"},
+    {t:"驯养灵兽、看管灵宠苑", d:"beast"},
+    {t:"主持一摊、带领众人完成", d:"leader"}
+  ]},
+  {q:"资源有限时，你？", options:[
+    {t:"优先保障队伍和宗门所需", d:"leader"},
+    {t:"自己寻机缘，不靠分派", d:"wander"},
+    {t:"把灵材留着炼剑、打磨兵刃", d:"sword"},
+    {t:"分配药材、统筹补给", d:"pill"}
+  ]},
+  {q:"你理想中的修行状态？", options:[
+    {t:"推演万阵、布局从容", d:"array"},
+    {t:"符笔在手、符法随心", d:"talisman"},
+    {t:"与灵兽结伴、山野自在", d:"beast"},
+    {t:"坐镇一方、庇护门下弟子", d:"leader"}
+  ]},
+  {q:"与人斗法，你靠什么取胜？", options:[
+    {t:"剑快意狠、正面破局", d:"sword"},
+    {t:"丹药后手、耗得起拖得住", d:"pill"},
+    {t:"阵法困敌、以地利取胜", d:"array"},
+    {t:"符箓连发、远程压制", d:"talisman"}
+  ]},
+  {q:"受伤或困顿，你如何恢复？", options:[
+    {t:"靠着灵兽相伴慢慢养神", d:"beast"},
+    {t:"接受宗门调度、安心将养", d:"leader"},
+    {t:"寻一处僻静处自行调息", d:"wander"},
+    {t:"运剑行气、疏通经络", d:"sword"}
+  ]},
+  {q:"同门最容易因什么记住你？", options:[
+    {t:"丹术精湛、救人无数", d:"pill"},
+    {t:"阵法玄妙、攻守兼备", d:"array"},
+    {t:"符法娴熟、出手有章法", d:"talisman"},
+    {t:"身边常跟着通灵灵兽", d:"beast"}
+  ]},
+  {q:"你对门规规矩的态度？", options:[
+    {t:"规矩是护持宗门的根基，当守", d:"leader"},
+    {t:"规矩太繁就绕道，随性些好", d:"wander"},
+    {t:"规矩配合剑心，不违本心即可", d:"sword"},
+    {t:"规矩涉及药材分配，需讲清楚", d:"pill"}
+  ]},
+  {q:"偶遇奇遇机缘，你？", options:[
+    {t:"记下阵纹，回去研究布阵", d:"array"},
+    {t:"辨其符纹符箓能否取用", d:"talisman"},
+    {t:"看是否与灵兽有缘", d:"beast"},
+    {t:"回报宗门、由众人共有", d:"leader"}
+  ]},
+  {q:"同门相争，你？", options:[
+    {t:"各走各路，不掺和", d:"wander"},
+    {t:"按剑而立，劝止争执", d:"sword"},
+    {t:"备好丹药，防有人受伤", d:"pill"},
+    {t:"居中调解，定下裁决", d:"leader"}
+  ]},
+  {q:"你更愿意把精力放在？", options:[
+    {t:"琢磨阵图与地势机关", d:"array"},
+    {t:"钻研符纹与符法变化", d:"talisman"},
+    {t:"驯养、照料灵兽伙伴", d:"beast"},
+    {t:"打理宗门事务、协调人事", d:"leader"}
+  ]},
+  {q:"陌生秘境，你先做什么？", options:[
+    {t:"独自探路，摸清情况再说", d:"wander"},
+    {t:"先以剑意护住周身", d:"sword"},
+    {t:"采集灵药、辨识灵材", d:"pill"},
+    {t:"勘察地形、看能否布阵", d:"array"}
+  ]},
+  {q:"你判断一项功法值不值，先看？", options:[
+    {t:"符法能不能为己所用", d:"talisman"},
+    {t:"是否有助于人兽相通", d:"beast"},
+    {t:"能不能增强宗门整体实力", d:"leader"},
+    {t:"修炼后是否仍能自在无拘", d:"wander"}
+  ]},
+  {q:"长期修行，你靠什么坚持？", options:[
+    {t:"剑道精进带来的成就感", d:"sword"},
+    {t:"丹方一成、救人之效", d:"pill"},
+    {t:"阵法推演中的步步深入", d:"array"},
+    {t:"符法圆满的匠作乐趣", d:"talisman"}
+  ]},
+  {q:"你更习惯待在宗门还是外面？", options:[
+    {t:"灵兽苑里与伙伴相伴", d:"beast"},
+    {t:"宗门中枢、主持大局", d:"leader"},
+    {t:"四海云游、居无定所", d:"wander"},
+    {t:"剑峰之上独自苦修", d:"sword"}
+  ]},
+  {q:"面对比你修为高的人，你？", options:[
+    {t:"恭敬求教、互通丹理", d:"pill"},
+    {t:"请教阵道、切磋阵法", d:"array"},
+    {t:"交流符纹、互换心得", d:"talisman"},
+    {t:"借其灵兽因缘、攀谈结交", d:"beast"}
+  ]},
+  {q:"你身上最突出的气质？", options:[
+    {t:"威望沉稳、令人信服", d:"leader"},
+    {t:"洒脱不羁、来去如风", d:"wander"},
+    {t:"锋锐果决、剑意凛然", d:"sword"},
+    {t:"温和细心、善调养人", d:"pill"}
+  ]},
+  {q:"事情繁杂时，你？", options:[
+    {t:"按阵法优先级一步步排布", d:"array"},
+    {t:"备好符篆分头处理", d:"talisman"},
+    {t:"安排灵兽分头传信跑腿", d:"beast"},
+    {t:"主持调度、把众人安排妥当", d:"leader"}
+  ]},
+  {q:"你更欣赏哪种做事方式？", options:[
+    {t:"率性而为、不计较得失", d:"wander"},
+    {t:"正面攻坚、不绕弯子", d:"sword"},
+    {t:"调理周全、留有余地", d:"pill"},
+    {t:"谋定布局、后发制人", d:"array"}
+  ]},
+  {q:"同伴落难，你？", options:[
+    {t:"画符传讯、求援护持", d:"talisman"},
+    {t:"派灵兽送信、随行护卫", d:"beast"},
+    {t:"组织宗门力量前去营救", d:"leader"},
+    {t:"尾随而去，独自搭救", d:"wander"}
+  ]},
+  {q:"面对诱惑，你？", options:[
+    {t:"守剑心，不为外物所动", d:"sword"},
+    {t:"先辨药性利弊，不贸然沾染", d:"pill"},
+    {t:"看破阵局圈套，不深陷其中", d:"array"},
+    {t:"以符定神，压住贪念", d:"talisman"}
+  ]},
+  {q:"你更享受哪种成就时刻？", options:[
+    {t:"灵兽与自己心意相通", d:"beast"},
+    {t:"宗门在自己手中安稳兴旺", d:"leader"},
+    {t:"无拘无束抵达一处新境", d:"wander"},
+    {t:"一剑逼退强敌", d:"sword"}
+  ]},
+  {q:"你擅长用什么帮到同门？", options:[
+    {t:"丹药疗伤、调理根基", d:"pill"},
+    {t:"布阵护佑、防御外敌", d:"array"},
+    {t:"符篆加持、传讯预警", d:"talisman"},
+    {t:"灵兽探路、伴行护卫", d:"beast"}
+  ]},
+  {q:"对名利和尊位，你？", options:[
+    {t:"愿为宗门担尊位、扛责任", d:"leader"},
+    {t:"功名利禄如浮云，自在就好", d:"wander"},
+    {t:"尊位不如剑道精进实在", d:"sword"},
+    {t:"名声不如一炉好丹药", d:"pill"}
+  ]},
+  {q:"被安排守一座不熟悉的山，你？", options:[
+    {t:"勘察山势，布下护山阵", d:"array"},
+    {t:"沿途刻符、设下预警符篆", d:"talisman"},
+    {t:"驯养当地灵物作伴守望", d:"beast"},
+    {t:"统筹守备、安排值守弟子", d:"leader"}
+  ]},
+  {q:"你更认同哪句修行话？", options:[
+    {t:"剑者，心之刃也", d:"sword"},
+    {t:"丹成一品，可活人命", d:"pill"},
+    {t:"阵起山川，攻守由心", d:"array"},
+    {t:"符落鬼神，一笔一念", d:"talisman"}
+  ]},
+  {q:"宗门有难，你？", options:[
+    {t:"召灵兽四方奔走传信", d:"beast"},
+    {t:"挺身而出、主持全局调度", d:"leader"},
+    {t:"只身引开敌人，不给宗门添乱", d:"wander"},
+    {t:"持剑守在最要紧的关口", d:"sword"}
+  ]},
+  {q:"你最想修成的一种本事？", options:[
+    {t:"辨药炼丹、妙手回春", d:"pill"},
+    {t:"布阵设局、运筹帷幄", d:"array"},
+    {t:"符法通神、落笔成符", d:"talisman"},
+    {t:"御兽通灵、与万兽同心", d:"beast"}
+  ]},
+  {q:"你向往的仙家生活？", options:[
+    {t:"执掌一脉、护佑弟子绵延", d:"leader"},
+    {t:"御剑云游、天涯海角皆可去", d:"wander"},
+    {t:"剑峰孤坐、人剑合一", d:"sword"},
+    {t:"丹房清静、与灵药灵兽为伴", d:"pill"}
+  ]},
+  {q:"剥去修为境界，你骨子里更像？", options:[
+    {t:"一座攻守兼备的大阵", d:"array"},
+    {t:"一叠随身护身的符篆", d:"talisman"},
+    {t:"一只通人性的灵宠", d:"beast"},
+    {t:"一位坐镇山门的主事人", d:"leader"}
+  ]}
+];
+
+const PERSONAS = {
+  sword:{
+    name:"剑修角色", title:"御剑行者", avatar:"剑",
+    traits:["锋锐果决","正面攻坚","剑心纯粹","干脆利落"],
+    reason:"你行事直接、出手果决，习惯迎难而上、以实力正面破局。你不喜欢绕弯子，认准的方向就埋头精进，身上有一剑破局的锋芒与担当。",
+    scenes:["正面攻坚与护卫开路","需要决断和冲劲的关头","独自苦修、打磨本事","与人斗法的前线"],
+    careers:["剑修同门","先锋护卫","巡山执剑","独行剑客"],
+    hidden:"你的隐藏优势是「果决与定力」——你不容易被杂念和外物拖慢，关键时刻能一剑定局，这种纯粹的锋芒是剑修最难得的底子。",
+    egg:"彩蛋：你一谈到要护着谁，手就不自觉想按兵器。",
+    quote:"“剑快一步，路便宽一步。”",
+    banner:"linear-gradient(160deg,#5f7d8a,#36515c)"
+  },
+  pill:{
+    name:"丹师角色", title:"灵药医者", avatar:"丹",
+    traits:["温和细心","善调养人","稳扎稳打","留有后手"],
+    reason:"你擅长照料与调理，懂得固本培元、留出后手，习惯先把人和事稳住再求进展。你心思细、有耐心，是队伍里托底疗伤、让人安心的存在。",
+    scenes:["疗伤调养与根基巩固","筹备补给与后手保障","需要耐心钻研的差事","照护同门与同伴"],
+    careers:["丹房药师","疗伤医者","灵材培植","后勤补给"],
+    hidden:"你的隐藏优势是「调理与续航力」——你能让人恢复状态、把局面续上，这种润物细无声的托底能力，是丹师型角色最稳的依靠。",
+    egg:"彩蛋：出门在外，你总想着备上能用得上的“后手”。",
+    quote:"“药性缓急，皆是救人的功夫。”",
+    banner:"linear-gradient(160deg,#7d8a6a,#525e46)"
+  },
+  array:{
+    name:"阵法师角色", title:"布局山人", avatar:"阵",
+    traits:["善谋布局","借势而为","推演缜密","攻守兼备"],
+    reason:"你习惯先看清地势和局势，再安排攻守与进退，擅长用布局和规则把主动权握在手里。你心思缜密，谋定而后动，能在复杂局面里搭出最有利的结构。",
+    scenes:["布阵护山与困敌防御","勘察地形、利用环境","推演预案、布置机关","需要统筹结构的差事"],
+    careers:["阵道同门","机关布置","守隘设关","局势推演"],
+    hidden:"你的隐藏优势是「布局与借势力」——你不硬拼，而是借地形、规则和时机成局，这种把环境化为己用的谋划力，是阵法师最核心的本事。",
+    egg:"彩蛋：到一个新地方，你先下意识看方位和退路。",
+    quote:"“山川皆可为阵，攻守只在一心。”",
+    banner:"linear-gradient(160deg,#6a6f9e,#464b73)"
+  },
+  talisman:{
+    name:"符箓师角色", title:"符笔行者", avatar:"符",
+    traits:["心思灵巧","章法清晰","出手有备","擅长加持"],
+    reason:"你擅长把本事凝练成可携带、可立刻取用的手段，做事讲究章法和备份，遇事总有现成的符策可用。你心思细、手也巧，是能在关键时刻补上一手的人。",
+    scenes:["传讯预警与防护加持","制备符篆、随身后手","远程施助与瞬时应对","需要巧思和章法的差事"],
+    careers:["符箓同门","传讯值守","符篆制备","远程支援"],
+    hidden:"你的隐藏优势是「凝练与备用力」——你能把复杂本事落成即用的手段，临事不慌、常有后手，这种随手能补上一手的能力很实用。",
+    egg:"彩蛋：你习惯把要紧的东西提前备好，遇事才不抓瞎。",
+    quote:"“落笔成符，一念护身。”",
+    banner:"linear-gradient(160deg,#8a7a9e,#5c4f70)"
+  },
+  beast:{
+    name:"灵兽使角色", title:"通灵牧兽", avatar:"兽",
+    traits:["亲近生灵","善感应","重陪伴","耐心照料"],
+    reason:"你对生灵有天然的亲近和感应，懂得照料、信赖与相伴，身边容易聚集起伙伴。你温和而敏锐，能借由灵兽探路、预警和陪伴，与人与兽都处得融洽。",
+    scenes:["驯养照料灵兽伙伴","探路预警、伴行护卫","需要共情和感应的差事","与生灵相处的环境"],
+    careers:["灵兽苑侍","御兽同行","探路信使","灵宠相伴"],
+    hidden:"你的隐藏优势是「感应与陪伴力」——你能读懂生灵情绪、建立信赖，这种柔软的联结既帮得上队伍，也容易让人愿意亲近。",
+    egg:"彩蛋：路上遇到小动物，你总忍不住多照看两眼。",
+    quote:"“灵物有灵，信之方能同行。”",
+    banner:"linear-gradient(160deg,#a88a5f,#73583a)"
+  },
+  leader:{
+    name:"宗门领袖角色", title:"掌门禁主", avatar:"主",
+    traits:["稳重有威望","统筹护持","凝聚人心","担责在前"],
+    reason:"你看得懂全局，愿意为同门和大局担责任，习惯安排分工、凝聚人心、稳住场面。你有威望也有担当，是众人愿意托付、能把一摊事撑起来的主事人。",
+    scenes:["主持大局与分派任务","护持同门、调解纷争","凝聚团队、定下规矩","需要担责的核心位置"],
+    careers:["宗门主事","带队领头","长辈掌门","统筹调度"],
+    hidden:"你的隐藏优势是「担当与凝聚力」——你不只自己强，还能把人心拧成一股绳、替众人兜底，这种让人安心信服的统率力，是领袖型角色最难得的根基。",
+    egg:"彩蛋：你不自觉就会替同门把该担的责任揽过来。",
+    quote:"“门兴于众，责归于我。”",
+    banner:"linear-gradient(160deg,#9e3b32,#6d231d)"
+  },
+  wander:{
+    name:"散修游侠角色", title:"自在云客", avatar:"游",
+    traits:["洒脱自由","随性为本","不依傍人","来去自如"],
+    reason:"你不爱被门规和身份捆住，更想凭本心自在行走，独来独往也自在。你随性而有义气，不攀附、不纠葛，四海为家，走到哪里都能自成一路。",
+    scenes:["独自游历与自在行事","不受固定身份约束的环境","凭本心仗义出手","需要灵活应变的差事"],
+    careers:["云游散修","江湖游侠","独行旅人","漂泊行者"],
+    hidden:"你的隐藏优势是「自在与应变力」——你不受拘束，能在陌生局面里随机应变，这种无牵无挂的洒脱，反而是一种难得的自由底气。",
+    egg:"彩蛋：你心里早盘过好几条“自己一个人走”的路线。",
+    quote:"“天地为庐，心自在处便是修行。”",
+    banner:"linear-gradient(160deg,#5e8a86,#3a5e5b)"
+  }
+};
+
+let current = 0;
+let answers = new Array(QUESTIONS.length).fill(null);
+const $ = id => document.getElementById(id);
+
+function cnNum(n){
+  const d=["","壹","贰","叁","肆","伍","陆","柒","捌","玖"];
+  if(n<10) return d[n];
+  if(n===10) return "拾";
+  if(n<20) return "拾"+d[n%10];
+  const t=Math.floor(n/10), o=n%10;
+  return d[t]+"拾"+(o?d[o]:"");
+}
+function showView(name){
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+  $(name).classList.add("active");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function startQuiz(){ current=0; answers=new Array(QUESTIONS.length).fill(null); showView("quiz"); renderQ(false); }
+function renderQ(animate=true){
+  const q=QUESTIONS[current];
+  $("stepText").textContent=cnNum(current+1)+" / 肆拾";
+  $("barFill").style.width=(current/QUESTIONS.length*100)+"%";
+  $("qIndex").textContent="第"+cnNum(current+1)+"题";
+  $("qTitle").textContent=q.q;
+  const box=$("opts"); box.innerHTML="";
+  const letters=["甲","乙","丙","丁"];
+  q.options.forEach((op,i)=>{
+    const div=document.createElement("div");
+    div.className="opt"+(answers[current]===i?" selected":"");
+    div.innerHTML=`<div class="badge">${letters[i]}</div><div class="txt">${op.t}</div>`;
+    div.onclick=()=>selectOption(i);
+    box.appendChild(div);
+  });
+  $("btnNext").textContent=current===QUESTIONS.length-1?"查看结果":"下一题";
+  $("btnBack").style.visibility=current===0?"hidden":"visible";
+  if(animate){const card=$("qCard");card.classList.remove("enter");void card.offsetWidth;card.classList.add("enter");}
+}
+function selectOption(i){ answers[current]=i; [...$("opts").children].forEach((el,idx)=>el.classList.toggle("selected",idx===i)); }
+function nextQ(){
+  if(answers[current]===null){ $("qCard").animate([{transform:"translateX(0)"},{transform:"translateX(-8px)"},{transform:"translateX(8px)"},{transform:"translateX(0)"}],{duration:300}); return; }
+  if(current<QUESTIONS.length-1){current++;renderQ();}else{finish();}
+}
+function prevQ(){ if(current>0){current--;renderQ();} }
+
+function calcScores(){
+  const scores={}; Object.keys(DIMS).forEach(k=>scores[k]=0);
+  answers.forEach((ans,qi)=>{ if(ans===null)return; scores[QUESTIONS[qi].options[ans].d]+=3; });
+  return scores;
+}
+function pickPersona(scores){ const order=Object.keys(PERSONAS);let best=order[0]; order.forEach(k=>{if(scores[k]>scores[best])best=k;}); return best; }
+function finish(){ const scores=calcScores(); renderResult(pickPersona(scores),scores); showView("result"); }
+function renderResult(key,scores){
+  const p=PERSONAS[key]; const max=Math.max(1,...Object.values(scores));
+  const bars=Object.keys(DIMS).map(k=>{const w=Math.round(scores[k]/max*100);return `<div class="bar-row"><div class="bl">${DIMS[k].label}</div><div class="bt"><i style="width:${w}%"></i></div><div class="bv">${scores[k]}</div></div>`;}).join("");
+  $("resultCard").innerHTML=`
+    <div class="result-banner" style="background:${p.banner}">
+      <div class="r-avatar">${p.avatar}</div>
+      <div class="r-kicker">你 在 仙 侠 世 界 的 角 色</div>
+      <div class="r-name">${p.name}</div>
+      <div class="r-cat">${p.title} · 与你高度契合</div>
+    </div>
+    <div class="r-quote">${p.quote}</div>
+    <div class="r-body">
+      <div class="r-block"><h3>角色特点</h3><div class="trait-list">${p.traits.map(t=>`<span>${t}</span>`).join("")}</div></div>
+      <div class="r-block"><h3>匹配理由</h3><p>${p.reason}</p></div>
+      <div class="r-block"><h3>适合你的修行场景</h3><div class="trait-list">${p.scenes.map(t=>`<span>${t}</span>`).join("")}</div></div>
+      <div class="r-block"><h3>修行方向参考</h3><div class="trait-list">${p.careers.map(t=>`<span>${t}</span>`).join("")}</div><p class="r-note">* 角色仅为趣味幻想，不构成专业建议。</p></div>
+      <div class="r-block"><h3>隐藏优势</h3><p>${p.hidden}</p></div>
+      <div class="r-block"><h3>趣味彩蛋</h3><div class="egg">${p.egg}</div></div>
+      <div class="r-block"><h3>你的七维画像</h3><div class="bars">${bars}</div></div>
+    </div>`;
+}
+function restart(){ showView("home"); }
+if(QUESTIONS.length!==40) console.warn("题目数量为 "+QUESTIONS.length+"，预期 40");
+</script>
+</body>
+</html>
